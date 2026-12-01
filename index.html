@@ -129,6 +129,7 @@ dialog::backdrop{background:rgba(58,42,46,.35)}
 label.f{display:grid;gap:3px;font-size:11px;color:var(--ink-soft);font-weight:700}
 input[type=text],input[type=number],input[type=date],input[type=month],input[type=password],input[type=url],select,textarea{border:2px solid var(--line);background:#fff;padding:6px 8px;width:100%;font-size:14px}
 textarea{min-height:90px;resize:vertical}
+.cattool{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.cattool .lnk{margin-left:auto}.cattbl{width:100%;table-layout:fixed;border-collapse:collapse}.cattbl td{padding:5px 4px;border-bottom:1px dotted #d8cbb8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cattbl .cn{width:auto;white-space:normal;line-height:1.25}.cattbl .pc{width:38px;padding-left:0!important;text-align:right;font-size:10px;color:var(--ink-soft)}.cattbl td.m{width:6.6em;text-align:right}.cattbl tr.grp{cursor:pointer}.cattbl tr.sub td.cn{padding-left:18px}.cattbl .tw{display:inline-block;width:11px;font-size:9px}.cattbl tr.tot td{border-top:2px solid var(--line);border-bottom:none}
 tr.grp td{background:#fbeede;border-top:2px solid var(--line)}tr.sub td{font-size:12px;color:var(--ink-soft)}tr.sub td:first-child{padding-left:14px}
 .tb{margin:4px 0}.sumtbl td,.sumtbl th,.side .tblwrap td{white-space:nowrap}.big{white-space:nowrap;overflow:hidden}.keeptag{position:absolute;right:6px;bottom:6px;z-index:3;display:flex;flex-direction:column;gap:2px;align-items:stretch;background:#fffaf0;border:2px solid var(--line);box-shadow:2px 2px 0 var(--line);padding:3px 6px;font:inherit;font-size:10px;line-height:1.2;cursor:pointer;text-align:left;min-width:96px}.keeptag i{display:block;height:5px;border:1px solid var(--line);background:#fff}.keeptag s{display:block;height:100%}.inctag{right:auto;left:6px;cursor:default;gap:1px}.inctag button{font:inherit;border:0;background:none;padding:0;cursor:pointer;color:inherit;text-align:left}.inctag .ir{display:flex;align-items:center;gap:3px}.inctag .ir b{margin-left:auto}.inctag .ip{width:13px;height:13px;line-height:11px;text-align:center;border:1px solid var(--line);background:#ffe08a;font-weight:700}
 .recent>h3{height:18px;overflow:visible}.recent>h3 .who{line-height:1.2}
@@ -285,7 +286,7 @@ html.widget .fab{display:none}
 
 <script>
 /* ---------- 기본값 ---------- */
-const VERSION='1.0.40';
+const VERSION='1.0.41';
 // 분류 = 대분류 → 소분류. 기록에는 소분류 이름만 저장되고, 대분류는 여기서 찾아요
 const TREE0={
   지출:[['🍚 먹는 데',['식비','장보기','카페·간식','외식·데이트','배달']],['🏠 주거·생활',['주거·관리비','통신','구독','생활용품']],['🚗 교통',['교통·차','주유·주차']],
@@ -455,13 +456,8 @@ function vHome(){
 </div>`})()}
     ${upcomingCard()}
     ${cur===ym(today())&&new Date().getDate()<=7?reviewCard(addMonth(cur,-1),'지난달('+Number(addMonth(cur,-1).slice(5))+'월) 돌아보기'):''}
-    <div class="grid2">
-      <div class="card halfcard"><h3>모은 돈 <span class="r small" title="목표 ${won(s.goal)}원 ${esc(s.goalName||'')}">목표 ${Math.floor(goalPct)}% ${mini('고치기','data-go="save"')}</span></h3><div class="big" style="font-size:18px">${won(saved)}<span class="won">원</span></div>
-        <div class="hp" style="height:8px"><span style="width:${goalPct}%"></span></div>${emerTotal()?`<div class="small">🛟 비상금 따로 ${won(emerTotal())}원</div>`:''}
-        <hr class="half"><h3>${Number(cur.slice(5))}월 수입 ${whoBtns('data-add="수입"')}</h3>${(()=>{const iw=w=>d.es.filter(e=>e.type==='수입'&&e.who===w).reduce((a,e)=>a+Number(e.amount||0),0);const V=verdict(cur);
+    <div class="card halfcard"><h3>${Number(cur.slice(5))}월 수입 ${whoBtns('data-add="수입"')}</h3>${(()=>{const iw=w=>d.es.filter(e=>e.type==='수입'&&e.who===w).reduce((a,e)=>a+Number(e.amount||0),0);const V=verdict(cur);
           return `<div class="big" style="font-size:18px">${won(d.inc)}<span class="won">원</span></div><div class="small">${WHO.filter(w=>iw(w)).map(w=>`<span class="who ${whoCls(w)}">${w}</span>${won(iw(w))}`).join(' ')||'아직 수입 기록이 없어요'}</div>${V.sal?`<div class="small" title="월급 − 총 지출, 목표 ${won(V.goal)}원">${V.face} 남긴 돈 <b style="color:${V.col}">${V.left>=0?'+':''}${won(V.left)}원</b> / ${Math.round(V.goal/1e4)}만</div>`:`<div class="small">남긴 돈 (목표 ${Math.round(V.goal/1e4)}만) · 월급을 적으면 보여요</div>`}`})()}</div>
-      ${budgetCard(cur)}
-    </div>
   </div></div>
   </div></div>`;
 }
@@ -579,10 +575,17 @@ function vReport(){
   return `<div class="view"><div class="toolbar">${monthNav()}</div>${reviewCard(cur)}<div class="cols">${budgetCard(cur)}</div><div class="cols">
   <div class="card"><h3>최근 6개월</h3><div class="legend"><span><i style="background:#f29bb6"></i>지출</span><span><i style="background:#4fae6a"></i>수입</span><span><i style="background:var(--coin)"></i>저축</span></div>
   <div class="trend">${ds.map((x,i)=>`<div class="c"><div style="display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%">${[['#f29bb6',x.spend],['#4fae6a',x.inc],['var(--coin)',x.sav]].map(([c,v])=>v?`<i title="${won(v)}" style="display:block;width:12px;height:${Math.max(3,v/mx*100)}%;background:${c};border:2px solid var(--line)"></i>`:'<i style="display:block;width:12px"></i>').join('')}</div><span>${Number(ms[i].slice(5))}월</span></div>`).join('')}</div></div>
-  <div class="card"><h3>${mLabel(cur)} 분류별 지출</h3>${rows.length?`<div class="tblwrap"><table><tr><th>분류</th><th class="m">주니</th><th class="m">영이</th><th class="m">같이</th><th class="m">합계</th></tr>${grows.map(([g,v,subs])=>`<tr class="grp"><td><b>${g}</b> <span class="small">${TB.all?Math.round(tot(v)/TB.all*100):0}%</span></td><td class="m">${won(v.주니)}</td><td class="m">${won(v.영이)}</td><td class="m">${won(v.같이)}</td><td class="m"><b>${won(tot(v))}</b></td></tr>${subs.map(([c,v])=>`<tr class="sub"><td>└ ${esc(c)}</td><td class="m">${won(v.주니)}</td><td class="m">${won(v.영이)}</td><td class="m">${won(v.같이)}</td><td class="m">${won(tot(v))}</td></tr>`).join('')}`).join('')}<tr><td><b>합계</b></td><td class="m">${won(TB.주니)}</td><td class="m">${won(TB.영이)}</td><td class="m">${won(TB.같이)}</td><td class="m"><b>${won(TB.all)}</b></td></tr></table></div>`:'<div class="empty">이 달 지출 기록이 없어요.</div>'}</div></div></div>`}
-
-// 업데이트 기록 (새 버전마다 맨 위에 추가)
+  ${catCard(cur,grows,TB)}</div></div>`}
+// 분류별 지출 표: 전체·주니·영이(·같이) 중 하나만 숫자 한 칸으로, 큰 분류를 누르면 세부 분류가 펼쳐져요
+let catWho='전체';const catOpen=new Set();
+function catCard(m,grows,TB){const tot=v=>v.주니+v.영이+v.같이,W=['전체','주니','영이',...(TB.같이?['같이']:[])];if(!W.includes(catWho))catWho='전체';
+  const val=v=>catWho==='전체'?tot(v):v[catWho],T=catWho==='전체'?TB.all:TB[catWho];
+  const gs=grows.map(([g,v,subs])=>[g,v,subs.filter(([,x])=>val(x))]).filter(([,v])=>val(v)).sort((a,b)=>val(b[1])-val(a[1]));
+  const allOpen=gs.length&&gs.every(([g])=>catOpen.has(g));
+  return `<div class="card catcard"><h3>${mLabel(m)} 분류별 지출</h3><div class="cattool"><span class="seg">${W.map(w=>`<button type="button" data-catwho="${w}" aria-pressed="${w===catWho}">${w}</button>`).join('')}</span><button type="button" class="lnk" data-catall="${allOpen?0:1}">${allOpen?'모두 접기':'모두 펼치기'}</button></div>
+  ${gs.length?`<table class="cattbl">${gs.map(([g,v,subs])=>{const o=catOpen.has(g),pc=T?Math.round(val(v)/T*100):0;return `<tr class="grp" data-cgrp="${esc(g)}"><td class="cn"><span class="tw">${o?'▾':'▸'}</span><b>${g}</b></td><td class="pc">${pc}%</td><td class="m"><b>${won(val(v))}</b></td></tr>${o?subs.sort((a,b)=>val(b[1])-val(a[1])).map(([c,x])=>`<tr class="sub"><td class="cn">${esc(c)}</td><td class="pc"></td><td class="m">${won(val(x))}</td></tr>`).join(''):''}`}).join('')}<tr class="tot"><td class="cn"><b>${catWho==='전체'?'합계':catWho+' 합계'}</b></td><td class="pc"></td><td class="m"><b>${won(T)}</b></td></tr></table>`:`<div class="empty">${catWho==='전체'?'이 달 지출 기록이 없어요.':catWho+'가 이 달에 쓴 돈이 없어요.'}</div>`}</div>`}
 const CHANGES=[
+  ['1.0.41','12/02','우리집 첫 화면에서 모은 돈·예산 칸 뺌(모은 돈 탭·리포트엔 그대로), 리포트 분류별 지출: 전체·주니·영이 따로 보기, 분류 칸 좁게(숫자 한 칸), 큰 분류 누르면 세부 분류 펼치기·접기'],
   ['1.0.40','11/10','폰에서 기록 목록(카드값·현금·수입·날짜별·최근)이 모두 같은 모양으로: 1줄 날짜·누구·가게, 2줄 분류·금액·✎✕'],
   ['1.0.39','11/03','결제에 신용카드/체크카드 나눔(체크는 현금·체크 탭), 세금 탭에 카드 소득공제 문턱·한도 막대, 문턱 넘거나 한도 차면 앱이 알려 줌'],
   ['1.0.38','11/02','삼성카드 카톡 "전자상거래이용" 알림 가게 이름 정리, 폰 자동 기록은 광고·카드와 상관없는 대화는 안 적게'],
@@ -1166,6 +1169,8 @@ document.addEventListener('click',e=>{
   else if(ds.loan)loanDlg(ds.loan==='new'?null:Store.get(ds.loan));
   else if(ds.lpaid)toggleLoanPaid(ds.lpaid);
   else if(ds.taxcfg)taxDlg(ds.taxcfg);
+  else if(ds.catwho){catWho=ds.catwho;render()}
+  else if(ds.catall){const on=ds.catall==='1';for(const r of document.querySelectorAll('[data-cgrp]'))on?catOpen.add(r.dataset.cgrp):catOpen.delete(r.dataset.cgrp);render()}
   else if(ds.who){spendWho=ds.who;render()}
   else if(ds.go==='all'||ds.allf)allDlg(ds.allf||'전체');
   else if(ds.go==='total')openDlg(mLabel(cur)+' 총 지출 '+won(spendSum(cur).total)+'원',sumTable(cur,true)+'<div class="small" style="margin-top:6px">이름을 누르면 그 탭으로 가요. 카드값은 그 달에 카드로 쓴 돈이에요.</div>','닫기',()=>{});
@@ -1538,6 +1543,7 @@ function vWidget(){cur=ym(today());const d=monthData(cur),s=settings(),saved=sav
 /* ---------- 시작 ---------- */
 (function(){const ic=document.getElementById('ico').getContext('2d');["001111100","011111110","111101111","111101111","111101111","111101111","111101111","011111110","001111100"].forEach((r,i)=>[...r].forEach((v,j)=>{if(v==='1'){ic.fillStyle='#f6c445';ic.fillRect(j,i,1,1)}}))})();
 document.getElementById('tabs').addEventListener('click',()=>{});
+document.addEventListener('click',e=>{const r=e.target.closest('tr[data-cgrp]');if(!r)return;const g=r.dataset.cgrp;catOpen.has(g)?catOpen.delete(g):catOpen.add(g);render()});
 // 위젯 창과 큰 창이 같은 기록을 써요: 한쪽에서 적으면 다른 창도 바로 바뀌어요
 addEventListener('storage',e=>{if(e.key==='jy.recs'){Store.recs=ls.get('jy.recs',{});render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;window.open(location.href.split('#')[0]+'#'+b.dataset.open,'_blank')});
