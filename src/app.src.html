@@ -456,8 +456,6 @@ function vHome(){
 </div>`})()}
     ${upcomingCard()}
     ${cur===ym(today())&&new Date().getDate()<=7?reviewCard(addMonth(cur,-1),'지난달('+Number(addMonth(cur,-1).slice(5))+'월) 돌아보기'):''}
-    <div class="card halfcard"><h3>${Number(cur.slice(5))}월 수입 ${whoBtns('data-add="수입"')}</h3>${(()=>{const iw=w=>d.es.filter(e=>e.type==='수입'&&e.who===w).reduce((a,e)=>a+Number(e.amount||0),0);const V=verdict(cur);
-          return `<div class="big" style="font-size:18px">${won(d.inc)}<span class="won">원</span></div><div class="small">${WHO.filter(w=>iw(w)).map(w=>`<span class="who ${whoCls(w)}">${w}</span>${won(iw(w))}`).join(' ')||'아직 수입 기록이 없어요'}</div>${V.sal?`<div class="small" title="월급 − 총 지출, 목표 ${won(V.goal)}원">${V.face} 남긴 돈 <b style="color:${V.col}">${V.left>=0?'+':''}${won(V.left)}원</b> / ${Math.round(V.goal/1e4)}만</div>`:`<div class="small">남긴 돈 (목표 ${Math.round(V.goal/1e4)}만) · 월급을 적으면 보여요</div>`}`})()}</div>
   </div></div>
   </div></div>`;
 }
@@ -585,7 +583,7 @@ function catCard(m,grows,TB){const tot=v=>v.주니+v.영이+v.같이,W=['전체'
   return `<div class="card catcard"><h3>${mLabel(m)} 분류별 지출</h3><div class="cattool"><span class="seg">${W.map(w=>`<button type="button" data-catwho="${w}" aria-pressed="${w===catWho}">${w}</button>`).join('')}</span><button type="button" class="lnk" data-catall="${allOpen?0:1}">${allOpen?'모두 접기':'모두 펼치기'}</button></div>
   ${gs.length?`<table class="cattbl">${gs.map(([g,v,subs])=>{const o=catOpen.has(g),pc=T?Math.round(val(v)/T*100):0;return `<tr class="grp" data-cgrp="${esc(g)}"><td class="cn"><span class="tw">${o?'▾':'▸'}</span><b>${g}</b></td><td class="pc">${pc}%</td><td class="m"><b>${won(val(v))}</b></td></tr>${o?subs.sort((a,b)=>val(b[1])-val(a[1])).map(([c,x])=>`<tr class="sub"><td class="cn">${esc(c)}</td><td class="pc"></td><td class="m">${won(val(x))}</td></tr>`).join(''):''}`}).join('')}<tr class="tot"><td class="cn"><b>${catWho==='전체'?'합계':catWho+' 합계'}</b></td><td class="pc"></td><td class="m"><b>${won(T)}</b></td></tr></table>`:`<div class="empty">${catWho==='전체'?'이 달 지출 기록이 없어요.':catWho+'가 이 달에 쓴 돈이 없어요.'}</div>`}</div>`}
 const CHANGES=[
-  ['1.0.41','12/02','우리집 첫 화면에서 모은 돈·예산 칸 뺌(모은 돈 탭·리포트엔 그대로), 리포트 분류별 지출: 전체·주니·영이 따로 보기, 분류 칸 좁게(숫자 한 칸), 큰 분류 누르면 세부 분류 펼치기·접기'],
+  ['1.0.41','12/02','우리집 첫 화면에서 모은 돈·예산·이번 달 수입 칸 뺌(수입은 방 그림 왼쪽 아래·수입 탭에, 모은 돈·예산은 그 탭·리포트에 그대로), 리포트 분류별 지출: 전체·주니·영이 따로 보기, 분류 칸 좁게(숫자 한 칸), 큰 분류 누르면 세부 분류 펼치기·접기'],
   ['1.0.40','11/10','폰에서 기록 목록(카드값·현금·수입·날짜별·최근)이 모두 같은 모양으로: 1줄 날짜·누구·가게, 2줄 분류·금액·✎✕'],
   ['1.0.39','11/03','결제에 신용카드/체크카드 나눔(체크는 현금·체크 탭), 세금 탭에 카드 소득공제 문턱·한도 막대, 문턱 넘거나 한도 차면 앱이 알려 줌'],
   ['1.0.38','11/02','삼성카드 카톡 "전자상거래이용" 알림 가게 이름 정리, 폰 자동 기록은 광고·카드와 상관없는 대화는 안 적게'],
